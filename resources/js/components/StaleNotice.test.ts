@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type * as FakeInertia from '@/testing/inertia';
 
@@ -66,6 +66,40 @@ describe('StaleNotice', () => {
         expect(button.attributes('disabled')).toBeDefined();
         expect(button.attributes('aria-busy')).toBe('true');
         expect(button.text()).toBe('Reintentando…');
+    });
+
+    it('mientras se ve, deja en <html> hasta dónde llega; al irse, lo quita', async () => {
+        let resized: () => void = () => undefined;
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(callback: () => void) {
+                    resized = callback;
+                }
+
+                observe(): void {}
+
+                disconnect(): void {}
+            },
+        );
+        onTestFinished(() => {
+            vi.unstubAllGlobals();
+            vi.restoreAllMocks();
+        });
+        vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(68);
+        const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(54);
+        const space = () => document.documentElement.style.getPropertyValue('--veni-stale-bottom');
+
+        const wrapper = await mountNotice(NOW - 60_000);
+        expect(space()).toBe('calc(122px + 0.5rem)');
+
+        // Con la letra agrandada o al girar el teléfono, el aviso crece.
+        height.mockReturnValue(90);
+        resized();
+        expect(space()).toBe('calc(158px + 0.5rem)');
+
+        wrapper.unmount();
+        expect(space()).toBe('');
     });
 
     it('el tiempo se actualiza solo con los minutos', async () => {
