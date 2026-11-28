@@ -278,6 +278,12 @@ describe('Home', () => {
         expect(panel().classes()).not.toContain('side:top-4');
     });
 
+    it('desde 768 px el crédito va abajo a la derecha (attribution.ts): el panel sube hasta el margen', async () => {
+        const { panel } = await mountHome();
+
+        expect(panel().classes()).toContain('side:md:[--veni-side-top:max(1rem,env(safe-area-inset-top,0px),var(--veni-stale-bottom,0px))]');
+    });
+
     it('al costado, el panel no pasa del mapa ni queda debajo del aviso de versión nueva', async () => {
         const { panel } = await mountHome();
 
