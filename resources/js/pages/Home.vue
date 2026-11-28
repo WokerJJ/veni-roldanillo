@@ -373,6 +373,26 @@ watch(panelView, (view) => {
     sheetSnap.value = view === 'welcome' ? 'peek' : view === 'list' ? 'full' : 'half';
 });
 
+/**
+ * Al costado, la bienvenida se puede cerrar para ver solo el mapa (en un
+ * celular acostado lo tapa casi todo). Solo la bienvenida: un resumen, la
+ * lista o un aviso se muestran igual, y al salir de ellos vuelve a quedar el
+ * mapa. Lo que se oculta lo dice `side:`: girar el teléfono trae el panel de
+ * abajo.
+ */
+const sideHidden = ref(false);
+const canHide = computed(() => layout.value === 'floating' && panelView.value === 'welcome');
+const hidden = computed(() => canHide.value && sideHidden.value);
+const hideButton = useTemplateRef<HTMLButtonElement>('hideButton');
+const showButton = useTemplateRef<HTMLButtonElement>('showButton');
+
+async function toggleSide(hide: boolean): Promise<void> {
+    sideHidden.value = hide;
+    await nextTick();
+    // El botón que se tocó ya no está a la vista: el foco pasa al otro.
+    (hide ? showButton : hideButton).value?.focus();
+}
+
 /** La lista pedida que todavía no llegó (los restaurantes o su chunk): sus siluetas. */
 const listLoading = computed(() => listOpen.value && !desktop.value && (status.value === 'loading' || (panelParts.value === null && !panelPartsFailed.value)));
 
@@ -674,10 +694,22 @@ onBeforeUnmount(() => {
             :role="desktop ? 'region' : undefined"
             :aria-label="desktop ? t('home.sidebar_label') : undefined"
             class="z-10"
-            :class="[classes.sheet, { 'sheet:min-h-(--sheet-height)': reserveSheet }]"
+            :class="[classes.sheet, { 'sheet:min-h-(--sheet-height)': reserveSheet, 'side:hidden': hidden }]"
         >
+            <button
+                v-if="canHide"
+                ref="hideButton"
+                type="button"
+                class="absolute top-1 right-1 z-10 hidden size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface side:inline-flex"
+                :aria-label="t('home.panel_hide')"
+                :title="t('home.panel_hide')"
+                data-panel-hide
+                @click="toggleSide(true)"
+            >
+                <Icon name="cerrar" :size="20" />
+            </button>
             <!-- El título de la página sigue en el documento aunque el panel muestre otra cosa. -->
-            <h1 data-welcome-heading :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel }]">{{ t('home.heading') }}</h1>
+            <h1 data-welcome-heading :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel, 'side:pr-9': canHide }]">{{ t('home.heading') }}</h1>
 
             <RestaurantSummary
                 v-if="selected && panelParts && !desktop"
@@ -854,6 +886,18 @@ onBeforeUnmount(() => {
                 </div>
             </template>
         </BottomSheet>
+
+        <button
+            v-if="hidden"
+            ref="showButton"
+            type="button"
+            class="absolute bottom-[calc(var(--veni-tabbar-space)_+_var(--veni-update-prompt-space,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] z-10 hidden min-h-touch items-center gap-2 rounded-full border border-line bg-canvas px-4 text-sm font-semibold shadow-lg side:inline-flex"
+            data-panel-show
+            @click="toggleSide(false)"
+        >
+            <Icon name="chevron-derecha" :size="18" />
+            {{ t('home.panel_show') }}
+        </button>
 
         <!--
             Sin mapa, su aviso se queda con el alto que deja el panel, y nunca

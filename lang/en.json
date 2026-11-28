@@ -28,6 +28,8 @@
     "home.heading": "Come eat in Roldanillo",
     "home.intro": "Browse menus with prices and opening hours, and order from the town's restaurants on WhatsApp, with no commissions.",
     "home.panel_offline": "Offline: we couldn't load the list.",
+    "home.panel_hide": "Show only the map",
+    "home.panel_show": "Show the panel",
     "home.sidebar_label": "Where to eat",
     "home.search_open": "Find where to eat",
     "settings.title": "Settings",

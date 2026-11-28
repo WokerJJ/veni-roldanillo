@@ -290,6 +290,44 @@ describe('Home', () => {
         expect(panel().classes()).toContain('side:max-h-[calc(100%_-_var(--veni-side-top)_-_var(--veni-tabbar-space)_-_var(--veni-update-prompt-space,0px))]');
     });
 
+    it('al costado, la bienvenida se puede cerrar para ver solo el mapa, y volver, sin perder el foco', async () => {
+        const { wrapper, panel } = await mountHome({ answer: [LA_CEIBA, EL_GUADUAL] });
+        const hide = () => wrapper.find<HTMLButtonElement>('[data-panel-hide]');
+        const show = () => wrapper.find<HTMLButtonElement>('[data-panel-show]');
+
+        // Solo donde el panel va al costado: en un celular vertical no se ve ninguno.
+        expect(hide().classes()).toEqual(expect.arrayContaining(['hidden', 'side:inline-flex']));
+        expect(hide().attributes('aria-label')).toBe('Ver solo el mapa');
+        expect(show().exists()).toBe(false);
+
+        await hide().trigger('click');
+        await flushPromises();
+        expect(panel().classes()).toContain('side:hidden');
+        expect(show().classes()).toEqual(expect.arrayContaining(['hidden', 'side:inline-flex']));
+        expect(show().text()).toBe('Mostrar el panel');
+        expect(document.activeElement).toBe(show().element);
+
+        await show().trigger('click');
+        await flushPromises();
+        expect(panel().classes()).not.toContain('side:hidden');
+        expect(show().exists()).toBe(false);
+        expect(document.activeElement).toBe(hide().element);
+    });
+
+    it('con el panel cerrado, tocar un restaurante muestra su resumen; al cerrarlo queda otra vez solo el mapa', async () => {
+        const { wrapper, panel, tapOnMap, pressEscape } = await mountHome({ answer: [LA_CEIBA, EL_GUADUAL] });
+        await wrapper.get('[data-panel-hide]').trigger('click');
+
+        await tapOnMap(LA_CEIBA.slug);
+        expect(panel().classes()).not.toContain('side:hidden');
+        expect(wrapper.find('[data-panel-hide]').exists()).toBe(false);
+        expect(wrapper.find('[data-panel-show]').exists()).toBe(false);
+
+        await pressEscape();
+        expect(panel().classes()).toContain('side:hidden');
+        expect(wrapper.find('[data-panel-show]').exists()).toBe(true);
+    });
+
     it('el panel toma la altura de lo que muestra: asomado con la bienvenida, completo con la lista y a media altura con un resumen', async () => {
         const { panel, listButton, items } = await mountHome({ answer: [LA_CEIBA, EL_GUADUAL] });
         expect(panel().attributes('data-sheet')).toBe('peek');
@@ -325,7 +363,8 @@ describe('Home', () => {
 
         // La manija del panel no es un botón del mapa: cambia el alto del panel.
         // «Sugerime algo» y «Almuerzos de hoy» son de la bienvenida (#12).
-        expect(wrapper.findAll('button:not([data-sheet-handle])').map((button) => button.text())).toEqual(['Buscá dónde comer', 'Sugerime algo']);
+        // La ✕ que deja ver solo el mapa al costado tampoco.
+        expect(wrapper.findAll('button:not([data-sheet-handle], [data-panel-hide])').map((button) => button.text())).toEqual(['Buscá dónde comer', 'Sugerime algo']);
     });
 
     describe('los restaurantes', () => {
