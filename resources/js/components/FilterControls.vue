@@ -166,6 +166,17 @@ function onSelect(event: Event, key: 'price' | 'category'): void {
     display: none;
 }
 
+/*
+ * Donde la lista tiene ancho de sobra (la variante `side:`, app.css), las
+ * píldoras pasan a otra fila en vez de quedar cortadas contra el borde.
+ */
+@media (width >= 48rem), (width >= 30rem) and (height < 32rem) {
+    .filter-chips {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+}
+
 .filter-chips > label {
     flex-shrink: 0;
     gap: 0.5rem;

@@ -81,3 +81,54 @@ describe('el aviso de «¿Dónde estoy?» con el panel al costado', () => {
         expect(rule).toMatch(/overflow-y: auto;/);
     });
 });
+
+describe('la lista a pantalla completa ocupa todo el ancho, también donde el panel va al costado', () => {
+    const full = '[data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading]))';
+    const side = '@media (width >= 48rem), (width >= 30rem) and (height < 32rem) {';
+    /** El CSS con los espacios y saltos de línea en uno solo, para compararlo como texto. */
+    const flat = (css: string) => css.replace(/\s+/g, ' ');
+
+    it('suelta el ancho y el tope que el panel trae al costado', () => {
+        // Lo que habría que soltar: si el inicio cambia estas utilidades, revisar la regla.
+        const home = read('pages/Home.vue');
+        expect(home).toContain('side:w-[calc(100%_-_2rem)]');
+        expect(home).toContain('side:max-w-sm');
+
+        const rule = flat(tabBarCss).split(`:global(${full}) {`)[1]?.split('}')[0] ?? '';
+
+        expect(rule).toContain('inset: 0;');
+        expect(rule).toContain(' width: auto;');
+        expect(rule).toContain('max-width: none;');
+    });
+
+    it('con ancho de sobra, centra la lista y sus siluetas sin angostar lo que se desplaza', () => {
+        const wide = flat(tabBarCss).split(side)[1] ?? '';
+        const column = wide.split(`:global(${full} [data-full-list] > :has(> [data-list-head])), :global(${full} [data-list-loading]) {`)[1]?.split('}')[0] ?? '';
+
+        expect(column).toContain('margin-inline: 0;');
+        expect(column).toContain('padding-inline: max(1.5rem, 50% - 21rem);');
+    });
+
+    it('deja a la vista el aviso de datos guardados, arriba, sin tapar el título ni el buscador', () => {
+        const css = flat(tabBarCss);
+
+        expect(css).toContain(`:global(${full} ~ :not([data-stale])) { visibility: hidden; }`);
+
+        const notice = css.split(`:global(${full} ~ [data-stale]) {`)[1]?.split('}')[0] ?? '';
+        expect(notice).toContain('z-index: 21;');
+        expect(notice).toContain('translate: 0 -3.75rem;');
+
+        // La lista empieza debajo de donde queda el aviso (lo que sube, se descuenta).
+        expect(css).toContain(`:global(${full}:has(~ [data-stale])) { padding-top: max(env(safe-area-inset-top), calc(var(--veni-stale-bottom, 0px) - 3.75rem)); }`);
+    });
+
+    it('el aviso de versión nueva no tapa filas: la lista deja su lugar abajo', () => {
+        const rule = flat(tabBarCss).split(`:global(${full}) {`)[1]?.split('}')[0] ?? '';
+
+        expect(rule).toContain('calc(var(--veni-tabbar-space) + var(--veni-update-prompt-space, 0px))');
+    });
+
+    it('las píldoras de los filtros pasan de fila en vez de cortarse', () => {
+        expect(flat(style('components/FilterControls.vue'))).toContain(`${side} .filter-chips { flex-wrap: wrap; overflow-x: visible; }`);
+    });
+});

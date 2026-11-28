@@ -1586,10 +1586,10 @@ describe('Home con la barra de pestañas (#139, ADR 0041)', () => {
         const full = ':global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading]))';
 
         expect(css).toContain(`${full}) {`);
-        expect(css).toMatch(/inset: 0;\s*z-index: 20;\s*max-height: 100%;\s*padding: env\(safe-area-inset-top\) env\(safe-area-inset-right\) var\(--veni-tabbar-space\) env\(safe-area-inset-left\);/);
+        expect(css).toMatch(/inset: 0;\s*z-index: 20;\s*max-height: 100%;\s*padding: env\(safe-area-inset-top\) env\(safe-area-inset-right\) calc\(var\(--veni-tabbar-space\) \+ var\(--veni-update-prompt-space, 0px\)\) env\(safe-area-inset-left\);/);
         expect(css).toContain(`${full} > [data-sheet-handle]) {
     display: none;`);
-        expect(css).toContain(`${full} ~ *) {
+        expect(css).toContain(`${full} ~ :not([data-stale])) {
     visibility: hidden;`);
     });
 

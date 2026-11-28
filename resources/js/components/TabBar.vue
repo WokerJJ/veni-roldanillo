@@ -298,13 +298,17 @@ onBeforeUnmount(() => {
  * teselas) pero oculto: fuera de la vista, del foco y del lector. Entra sin
  * moverse; al elegir un restaurante baja a media altura con el resorte de
  * siempre, y el panel avisa cuando termina (la cámara espera eso). Aquí y no
- * en el inicio: viaja con la barra, no en el arranque.
+ * en el inicio: viaja con la barra, no en el arranque. El ancho y el tope de
+ * ancho se sueltan también: al costado (`side:`) el panel los trae puestos y
+ * la lista quedaba en una columna de 384 px con el resto vacío.
  */
 :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading]))) {
     inset: 0;
     z-index: 20;
     max-height: 100%;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) var(--veni-tabbar-space) env(safe-area-inset-left);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(var(--veni-tabbar-space) + var(--veni-update-prompt-space, 0px)) env(safe-area-inset-left);
+    width: auto;
+    max-width: none;
     border-width: 0;
     border-radius: 0;
     box-shadow: none;
@@ -329,8 +333,55 @@ onBeforeUnmount(() => {
     display: none;
 }
 
-:global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) ~ *) {
+:global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) ~ :not([data-stale])) {
     visibility: hidden;
+}
+
+/*
+ * El aviso de datos guardados (StaleNotice.vue) sigue a la vista: sobre la
+ * lista y arriba del todo, porque aquí no hay botones del mapa que esquivar.
+ * Sube con `translate`, que no cambia la medida que publica
+ * (--veni-stale-bottom), y la lista empieza debajo de donde queda.
+ */
+:global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) ~ [data-stale]) {
+    z-index: 21;
+    translate: 0 -3.75rem;
+}
+
+:global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])):has(~ [data-stale])) {
+    padding-top: max(env(safe-area-inset-top), calc(var(--veni-stale-bottom, 0px) - 3.75rem));
+}
+
+/*
+ * Donde el panel va al costado (`side:`, app.css) sobra ancho: la lista y sus
+ * siluetas van en una columna centrada de 42 rem como mucho, para que las filas
+ * no se estiren. El margen es relleno y no un tope de ancho: lo que se
+ * desplaza llega a los bordes, y su barra queda en el de la pantalla y no en
+ * el medio. El título baja del borde, menos con poco alto (acostado).
+ */
+@media (width >= 48rem), (width >= 30rem) and (height < 32rem) {
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) > [data-sheet-body]) {
+        padding-inline: 0;
+    }
+
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) [data-full-list] > :first-child),
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) [data-full-list] > :has(> [data-list-head])),
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) [data-list-loading]) {
+        margin-inline: 0;
+        padding-inline: max(1.5rem, 50% - 21rem);
+    }
+
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) [data-full-list] > :first-child),
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) [data-list-loading]) {
+        padding-top: 0.5rem;
+    }
+}
+
+@media (width >= 48rem) and (height >= 32rem) {
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) [data-full-list] > :first-child),
+    :global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading])) [data-list-loading]) {
+        padding-top: 1.5rem;
+    }
 }
 
 /* El panel del inicio al costado (`side:`, app.css) empieza después de la isla. */
