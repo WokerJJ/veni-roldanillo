@@ -27,7 +27,7 @@ const SHORT = { privacy: 'legal.privacy_short', terms: 'legal.terms_short', revi
 
 <template>
     <nav :aria-label="t('legal.nav_label')" data-legal-links>
-        <ul class="flex flex-wrap" :class="inline ? 'gap-x-2' : 'gap-x-4'">
+        <ul data-legal-list class="flex flex-wrap" :class="inline ? 'gap-x-2' : 'gap-x-4'">
             <li v-for="link in LINKS" :key="link.href" class="flex items-center gap-x-2">
                 <span v-if="inline" aria-hidden="true">·</span>
                 <Link

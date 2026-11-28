@@ -676,7 +676,7 @@ onBeforeUnmount(() => {
             :class="[classes.sheet, { 'sheet:min-h-(--sheet-height)': reserveSheet }]"
         >
             <!-- El título de la página sigue en el documento aunque el panel muestre otra cosa. -->
-            <h1 :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel }]">{{ t('home.heading') }}</h1>
+            <h1 data-welcome-heading :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel }]">{{ t('home.heading') }}</h1>
 
             <RestaurantSummary
                 v-if="selected && panelParts && !desktop"
@@ -729,13 +729,14 @@ onBeforeUnmount(() => {
                     botones (#139). El título, la presentación y cuántos hay
                     quedan para el lector de pantalla.
                 -->
-                <p class="mt-1 text-sm text-ink-muted" :class="{ 'sheet:hidden': quietPanel }">{{ t('home.intro') }}</p>
+                <p class="mt-1 text-sm text-ink-muted" :class="{ 'sheet:hidden': quietPanel }" data-welcome-intro>{{ t('home.intro') }}</p>
 
-                <div class="text-sm" :class="[desktop && hasRestaurants ? 'contents' : 'mt-3 border-t border-line pt-3', { 'sheet:mt-0 sheet:border-0 sheet:pt-0': quietPanel }]">
+                <div class="text-sm" :class="[desktop && hasRestaurants ? 'contents' : 'mt-3 border-t border-line pt-3', { 'sheet:mt-0 sheet:border-0 sheet:pt-0': quietPanel }]" data-welcome-count>
                     <!-- Siempre en la página: el lector de pantalla anuncia cuando cambia. -->
                     <p
                         ref="statusRegion"
                         role="status"
+                        data-welcome-total
                         tabindex="-1"
                         class="focus:outline-none"
                         :class="{
