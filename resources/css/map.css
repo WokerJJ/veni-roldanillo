@@ -256,6 +256,12 @@
         max-height: max(var(--veni-touch-min) + 18px, 100% - var(--veni-tabbar-space) - var(--veni-update-prompt-space, 0px) - env(safe-area-inset-top, 0px) - 72px - 5rem);
         overflow-y: auto;
     }
+
+    /* Con el panel cerrado, «Mostrar el panel» ocupa esa esquina: el aviso va encima de él. */
+    [data-panel-show] ~ * .veni-locate-notice {
+        bottom: calc(var(--veni-tabbar-space) + var(--veni-update-prompt-space, 0px) + var(--veni-touch-min) + 8px);
+        max-height: max(var(--veni-touch-min) + 18px, 100% - var(--veni-tabbar-space) - var(--veni-update-prompt-space, 0px) - env(safe-area-inset-top, 0px) - 72px - 5rem - var(--veni-touch-min));
+    }
 }
 
 .veni-locate-notice p {

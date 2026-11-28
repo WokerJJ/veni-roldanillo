@@ -303,7 +303,8 @@ describe('Home', () => {
         await hide().trigger('click');
         await flushPromises();
         expect(panel().classes()).toContain('side:hidden');
-        expect(show().classes()).toEqual(expect.arrayContaining(['hidden', 'side:inline-flex']));
+        // Como el panel, empieza después de la isla del iPhone acostado.
+        expect(show().classes()).toEqual(expect.arrayContaining(['hidden', 'side:inline-flex', 'side:left-4', 'veni-safe-side']));
         expect(show().text()).toBe('Mostrar el panel');
         expect(document.activeElement).toBe(show().element);
 
@@ -326,6 +327,79 @@ describe('Home', () => {
         await pressEscape();
         expect(panel().classes()).toContain('side:hidden');
         expect(wrapper.find('[data-panel-show]').exists()).toBe(true);
+    });
+
+    it('con el panel cerrado, la lista se muestra igual; al cerrarla queda el mapa con el foco en «Mostrar el panel»', async () => {
+        const { showHomeList } = await import('@/navigation/tabs');
+        const { wrapper, panel, items, pressEscape } = await mountHome({ answer: [LA_CEIBA, EL_GUADUAL] });
+        await wrapper.get('[data-panel-hide]').trigger('click');
+
+        showHomeList('heading');
+        await flushPromises();
+        expect(panel().classes()).not.toContain('side:hidden');
+        expect(items()).toHaveLength(2);
+        expect(wrapper.find('[data-panel-show]').exists()).toBe(false);
+
+        await pressEscape();
+        expect(panel().classes()).toContain('side:hidden');
+        expect(document.activeElement).toBe(wrapper.get('[data-panel-show]').element);
+    });
+
+    it('en un celular vertical el panel sigue a la vista: al cerrar la lista el foco vuelve al buscador, no a un botón que no se ve', async () => {
+        // happy-dom no aplica `side:`; en vertical el botón está oculto y enfocarlo no hace nada.
+        const focus: (this: HTMLElement, options?: FocusOptions) => void = Reflect.get(HTMLElement.prototype, 'focus');
+        vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+            if (!this.hasAttribute('data-panel-show')) {
+                focus.call(this, options);
+            }
+        });
+        const { showHomeList } = await import('@/navigation/tabs');
+        const { wrapper, listButton, pressEscape } = await mountHome({ answer: [LA_CEIBA, EL_GUADUAL] });
+        await wrapper.get('[data-panel-hide]').trigger('click');
+        showHomeList('heading');
+        await flushPromises();
+
+        await pressEscape();
+
+        expect(document.activeElement).toBe(listButton()?.element);
+    });
+
+    it('con el panel cerrado, un aviso se muestra y se olvida el cierre: «Reintentar» no vuelve a ocultar el panel', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const { wrapper, panel, network } = await mountHome();
+        await wrapper.get('[data-panel-hide]').trigger('click');
+
+        network.last()?.fail();
+        await flushPromises();
+        expect(panel().classes()).not.toContain('side:hidden');
+        expect(wrapper.find('[data-panel-show]').exists()).toBe(false);
+
+        await panel().get('[role="alert"] button').trigger('click');
+        await flushPromises();
+
+        expect(panel().classes()).not.toContain('side:hidden');
+        expect(wrapper.find('[data-panel-show]').exists()).toBe(false);
+    });
+
+    it('la ✕ va después del título; con el panel cerrado, un título solo para el lector, fuera de él, lo reemplaza al costado', async () => {
+        const { wrapper, panel, map } = await mountHome({ answer: [LA_CEIBA, EL_GUADUAL] });
+        const follows = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(follows(panel().get('h1').element, panel().get('[data-panel-hide]').element)).toBe(true);
+        expect(wrapper.findAll('h1')).toHaveLength(1);
+
+        await wrapper.get('[data-panel-hide]').trigger('click');
+
+        // En vertical se expone el del panel; al costado, con el panel oculto, solo el de fuera.
+        const [inside, outside, ...others] = wrapper.findAll('h1');
+        expect(others).toHaveLength(0);
+        expect(inside?.element.closest('section')).toBe(panel().element);
+        expect(panel().classes()).toContain('side:hidden');
+        expect(panel().element.contains(outside?.element ?? null)).toBe(false);
+        expect(outside?.classes()).toEqual(['sr-only', 'sheet:hidden']);
+        expect(outside?.text()).toBe(inside?.text());
+        // El mapa sigue siendo hermano posterior del panel (map.css lo usa).
+        expect(map().element.parentElement).toBe(panel().element.parentElement);
+        expect(follows(panel().element, map().element)).toBe(true);
     });
 
     it('el panel toma la altura de lo que muestra: asomado con la bienvenida, completo con la lista y a media altura con un resumen', async () => {
@@ -473,16 +547,16 @@ describe('Home', () => {
         it('con restaurantes en el mapa, y mientras llegan, en un celular vertical la presentación les deja el lugar', async () => {
             // Mientras llegan: el panel asomado ya tiene la forma de la bienvenida y no se ve cortado ni cambia de golpe.
             const loading = await mountHome();
-            expect(loading.panel().get('h1 + p').classes()).toContain('sheet:hidden');
+            expect(loading.panel().get('[data-welcome-intro]').classes()).toContain('sheet:hidden');
             loading.wrapper.unmount();
 
             const ready = await mountHome({ answer: [LA_CEIBA] });
-            expect(ready.panel().get('h1 + p').classes()).toContain('sheet:hidden');
+            expect(ready.panel().get('[data-welcome-intro]').classes()).toContain('sheet:hidden');
             ready.wrapper.unmount();
 
             // Sin restaurantes (error o ninguno) no hay buscador que mostrar: la presentación sale.
             const none = await mountHome({ answer: [] });
-            expect(none.panel().get('h1 + p').classes()).not.toContain('sheet:hidden');
+            expect(none.panel().get('[data-welcome-intro]').classes()).not.toContain('sheet:hidden');
         });
     });
 
@@ -2059,6 +2133,18 @@ describe('Home en computador', () => {
         expect(row.find('[data-close-directions]').exists()).toBe(true);
         // En su fila: su botón, o el panel de la ruta que va debajo.
         expect(activeIn(row.element)).toBe(true);
+    });
+
+    it('al pasar al celular acostado con el panel cerrado, el foco va a «Mostrar el panel»', async () => {
+        media.change(phoneWidth);
+        const { wrapper, panel } = await mountHome({ answer: [LA_CEIBA, EL_GUADUAL] });
+        await wrapper.get('[data-panel-hide]').trigger('click');
+        await resize(desktopWidth);
+        panel().get<HTMLInputElement>('input[type="search"]').element.focus();
+
+        await resize(phoneWidth);
+
+        expect(document.activeElement).toBe(wrapper.get('[data-panel-show]').element);
     });
 
     it('si el foco no estaba en el panel (en el mapa), no lo mueve', async () => {

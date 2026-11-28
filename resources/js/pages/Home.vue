@@ -365,6 +365,11 @@ watch([sheetSnap, selectedSlug, directionsOpen], ([snap, slug, route]) => {
 
 // La lista, a la altura completa (#138, A2): a media altura entraban dos o tres filas.
 watch(panelView, (view) => {
+    // Un aviso olvida que el panel estaba cerrado al costado (más abajo).
+    if (view === 'notice') {
+        sideHidden.value = false;
+    }
+
     // Esperando el resumen de un enlace (p. ej. al reintentar la lista), la bienvenida no asoma el panel: soltaría la reserva sin que nadie lo haya tocado.
     if (view === 'welcome' && waitingForShared.value && requestedSlug !== null) {
         return;
@@ -378,13 +383,24 @@ watch(panelView, (view) => {
  * celular acostado lo tapa casi todo). Solo la bienvenida: un resumen, la
  * lista o un aviso se muestran igual, y al salir de ellos vuelve a quedar el
  * mapa. Lo que se oculta lo dice `side:`: girar el teléfono trae el panel de
- * abajo.
+ * abajo. Un aviso olvida el cierre: «Reintentar» no vuelve a ocultar el panel.
  */
 const sideHidden = ref(false);
 const canHide = computed(() => layout.value === 'floating' && panelView.value === 'welcome');
 const hidden = computed(() => canHide.value && sideHidden.value);
 const hideButton = useTemplateRef<HTMLButtonElement>('hideButton');
 const showButton = useTemplateRef<HTMLButtonElement>('showButton');
+
+/**
+ * Con el panel cerrado al costado, lo de adentro no recibe el foco: va a
+ * «Mostrar el panel». En un celular vertical ese botón no se ve y no lo toma
+ * (devuelve false): el panel sigue a la vista.
+ */
+function focusShowPanel(): boolean {
+    showButton.value?.focus();
+
+    return document.activeElement === showButton.value;
+}
 
 async function toggleSide(hide: boolean): Promise<void> {
     sideHidden.value = hide;
@@ -446,7 +462,10 @@ async function closeSummary(): Promise<void> {
 async function closeList(): Promise<void> {
     listOpen.value = false;
     await nextTick();
-    listButton.value?.focus();
+
+    if (!focusShowPanel()) {
+        listButton.value?.focus();
+    }
 }
 
 function openDirections(): void {
@@ -644,7 +663,7 @@ watch(desktop, async (wide) => {
 
     await nextTick();
 
-    if (!hadFocus || (!wide && (selected.value || listOpen.value))) {
+    if (!hadFocus || (!wide && (selected.value || listOpen.value)) || focusShowPanel()) {
         return;
     }
 
@@ -696,6 +715,8 @@ onBeforeUnmount(() => {
             class="z-10"
             :class="[classes.sheet, { 'sheet:min-h-(--sheet-height)': reserveSheet, 'side:hidden': hidden }]"
         >
+            <!-- El título de la página sigue en el documento aunque el panel muestre otra cosa. -->
+            <h1 data-welcome-heading :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel, 'side:pr-11': canHide }]">{{ t('home.heading') }}</h1>
             <button
                 v-if="canHide"
                 ref="hideButton"
@@ -708,8 +729,6 @@ onBeforeUnmount(() => {
             >
                 <Icon name="cerrar" :size="20" />
             </button>
-            <!-- El título de la página sigue en el documento aunque el panel muestre otra cosa. -->
-            <h1 data-welcome-heading :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel, 'side:pr-11': canHide }]">{{ t('home.heading') }}</h1>
 
             <RestaurantSummary
                 v-if="selected && panelParts && !desktop"
@@ -887,11 +906,14 @@ onBeforeUnmount(() => {
             </template>
         </BottomSheet>
 
+        <!-- Al costado el panel cerrado no se lee: este título lo reemplaza. En vertical se lee el del panel. -->
+        <h1 v-if="hidden" class="sr-only sheet:hidden">{{ t('home.heading') }}</h1>
+
         <button
             v-if="hidden"
             ref="showButton"
             type="button"
-            class="absolute bottom-[calc(var(--veni-tabbar-space)_+_var(--veni-update-prompt-space,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] z-10 hidden min-h-touch items-center gap-2 rounded-full border border-line bg-canvas px-4 text-sm font-semibold shadow-lg hover:bg-surface side:inline-flex"
+            class="absolute bottom-[calc(var(--veni-tabbar-space)_+_var(--veni-update-prompt-space,0px))] veni-safe-side z-10 hidden min-h-touch items-center gap-2 rounded-full border border-line bg-canvas px-4 text-sm font-semibold shadow-lg hover:bg-surface side:left-4 side:inline-flex"
             data-panel-show
             @click="toggleSide(false)"
         >

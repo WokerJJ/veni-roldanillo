@@ -82,6 +82,18 @@ describe('el aviso de «¿Dónde estoy?» con el panel al costado', () => {
     });
 });
 
+describe('el aviso de «¿Dónde estoy?» con el panel cerrado', () => {
+    it('en un celular acostado sube sobre «Mostrar el panel», sin llegar a la cabecera', () => {
+        const block = mapCss.split('@media (pointer: coarse) and (hover: none) and (width >= 30rem) and (width < 48rem) and (height < 32rem) {')[1] ?? '';
+        const rule = /\[data-panel-show\] ~ \* \.veni-locate-notice \{([^}]*)\}/.exec(block)?.[1] ?? '';
+
+        expect(rule).toMatch(/bottom: calc\(var\(--veni-tabbar-space\) \+ var\(--veni-update-prompt-space, 0px\) \+ var\(--veni-touch-min\) \+ 8px\);/);
+        expect(rule).toMatch(/max-height: max\(.* - var\(--veni-touch-min\)\);/);
+        // Después de la regla del panel abierto: pesan igual y gana la última.
+        expect(block.indexOf('[data-panel-show] ~')).toBeGreaterThan(block.indexOf('[data-sheet] ~'));
+    });
+});
+
 describe('el crédito compacto abajo a la derecha, junto al panel del inicio', () => {
     it('sube sobre la barra de pestañas y el aviso de versión nueva, y no se mete debajo del panel', () => {
         const rule = /\[data-sheet\] ~ \* \.maplibregl-ctrl-bottom-right \.maplibregl-ctrl\.veni-attrib \{([^}]*)\}/.exec(mapCss)?.[1] ?? '';
