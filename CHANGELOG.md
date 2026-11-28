@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/WokerJJ/veni-roldanillo/compare/v0.10.0...v0.11.0) (2026-11-28)
+
+
+### Funcionalidades
+
+* cerrar el panel del inicio para ver solo el mapa ([#206](https://github.com/WokerJJ/veni-roldanillo/issues/206)) ([#207](https://github.com/WokerJJ/veni-roldanillo/issues/207)) ([63714cb](https://github.com/WokerJJ/veni-roldanillo/commit/63714cb428d7ba543c551aa273d0766419d3e293))
+
 ## [0.10.0](https://github.com/WokerJJ/veni-roldanillo/compare/v0.9.1...v0.10.0) (2026-11-28)
 
 
