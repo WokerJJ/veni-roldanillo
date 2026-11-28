@@ -236,6 +236,23 @@
     }
 }
 
+/*
+ * En un celular acostado, el panel del inicio va al costado (`side:`, app.css)
+ * y arriba a la derecha el aviso le taparía el nombre y la ✕: baja a la
+ * esquina de abajo, encima de la barra de pestañas y del aviso de versión
+ * nueva. Con la letra grande no sube hasta la cabecera: se desplaza por
+ * dentro. Solo donde hay panel flotante (data-sheet, BottomSheet.vue).
+ */
+@media (pointer: coarse) and (hover: none) and (width >= 30rem) and (width < 48rem) and (height < 32rem) {
+    [data-sheet] ~ * .veni-locate-notice {
+        top: auto;
+        bottom: calc(var(--veni-tabbar-space) + var(--veni-update-prompt-space, 0px) + 8px);
+        max-width: calc(100% - 74px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+        max-height: max(var(--veni-touch-min) + 18px, 100% - var(--veni-tabbar-space) - var(--veni-update-prompt-space, 0px) - env(safe-area-inset-top, 0px) - 72px - 5rem);
+        overflow-y: auto;
+    }
+}
+
 .veni-locate-notice p {
     flex-grow: 1;
     padding: 4px 0;

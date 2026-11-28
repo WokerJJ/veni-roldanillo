@@ -69,3 +69,15 @@ describe('márgenes laterales seguros con viewport-fit=cover (EVA-071)', () => {
         expect(tabBarCss).toMatch(/@media \(width >= 48rem\), \(width >= 30rem\) and \(height < 32rem\) \{\s*:global\(\.veni-safe-side\) \{\s*left: max\(1rem, env\(safe-area-inset-left\)\);/);
     });
 });
+
+describe('el aviso de «¿Dónde estoy?» con el panel al costado', () => {
+    it('en un celular acostado va abajo, sin tapar la cabecera del panel ni la barra de pestañas', () => {
+        const rule =
+            /@media \(pointer: coarse\) and \(hover: none\) and \(width >= 30rem\) and \(width < 48rem\) and \(height < 32rem\) \{\s*\[data-sheet\] ~ \* \.veni-locate-notice \{([^}]*)\}/.exec(mapCss)?.[1] ?? '';
+
+        expect(rule).toMatch(/top: auto;/);
+        expect(rule).toMatch(/bottom: calc\(var\(--veni-tabbar-space\) \+ var\(--veni-update-prompt-space, 0px\) \+ 8px\);/);
+        expect(rule).toMatch(/max-height: max\(/);
+        expect(rule).toMatch(/overflow-y: auto;/);
+    });
+});

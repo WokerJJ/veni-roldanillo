@@ -224,8 +224,27 @@ describe('Home', () => {
     it('en el celular el panel va abajo, sin pasar del alto de su altura; desde 768 px (o acostado), a la izquierda, sin pasar del mapa', async () => {
         const { panel } = await mountHome();
 
-        expect(panel().classes()).toEqual(expect.arrayContaining(['max-h-(--sheet-height)', 'side:max-h-[calc(100%_-_var(--veni-tabbar-space)_-_1rem)]', 'side:top-4']));
+        expect(panel().classes()).toEqual(expect.arrayContaining(['max-h-(--sheet-height)']));
         expect(panel().attributes('style')).toContain('--sheet-height: 8.5rem');
+    });
+
+    it('al costado, el panel empieza debajo del crédito del mapa (arriba a la izquierda hasta 1024 px) y del aviso de datos guardados', async () => {
+        const { panel } = await mountHome();
+
+        // El crédito mide px (10 de margen, sus 44 y 10 de aire), no crece con la letra; con el aviso, manda su borde de abajo.
+        expect(panel().classes()).toEqual(
+            expect.arrayContaining([
+                'side:[--veni-side-top:max(10px_+_var(--veni-touch-min)_+_10px_+_env(safe-area-inset-top,0px),var(--veni-stale-bottom,0px))]',
+                'side:top-(--veni-side-top)',
+            ]),
+        );
+        expect(panel().classes()).not.toContain('side:top-4');
+    });
+
+    it('al costado, el panel no pasa del mapa ni queda debajo del aviso de versión nueva', async () => {
+        const { panel } = await mountHome();
+
+        expect(panel().classes()).toContain('side:max-h-[calc(100%_-_var(--veni-side-top)_-_var(--veni-tabbar-space)_-_var(--veni-update-prompt-space,0px))]');
     });
 
     it('el panel toma la altura de lo que muestra: asomado con la bienvenida, completo con la lista y a media altura con un resumen', async () => {

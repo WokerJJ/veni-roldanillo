@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 
 import { useI18n } from '@/composables/useI18n';
 import { useNow } from '@/composables/useNow';
@@ -13,8 +13,13 @@ import { agoText } from '@/restaurants/savedList';
  * señal de vuelta (o al reintentar) llega la de verdad y el aviso se va solo.
  *
  * Es contenido, no un control flotante: sólido, no de vidrio. Baja aparte del
- * arranque, con los demás componentes del inicio (components/links.ts). Los
- * estilos van aquí, con alcance, y no en la hoja de estilos del arranque.
+ * arranque, con los demás componentes del inicio (components/links.ts).
+ *
+ * Mientras se ve, deja en <html> hasta dónde llega (--veni-stale-bottom): el
+ * panel del inicio al costado (Home.vue) empieza debajo y el aviso no le tapa
+ * el título ni el botón de cerrar.
+ *
+ * Los estilos van aquí, con alcance, y no en la hoja de estilos del arranque.
  */
 /** `answered`: el servidor respondió con un error (hay señal): el texto no dice «sin señal». `busy`: hay un reintento en curso. */
 const { since, answered, busy } = defineProps<{ since: number; answered?: boolean; busy?: boolean }>();
@@ -24,10 +29,34 @@ const { t, locale } = useI18n();
 const now = useNow(60_000);
 
 const time = computed(() => agoText(since, now.value.getTime(), locale.value));
+
+const STALE_BOTTOM = '--veni-stale-bottom';
+const box = useTemplateRef<HTMLElement>('box');
+let observer: ResizeObserver | undefined;
+
+function publishBottom(): void {
+    if (box.value) {
+        document.documentElement.style.setProperty(STALE_BOTTOM, `calc(${String(box.value.offsetTop + box.value.offsetHeight)}px + 0.5rem)`);
+    }
+}
+
+onMounted(() => {
+    publishBottom();
+
+    if (box.value && typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(publishBottom);
+        observer.observe(box.value);
+    }
+});
+
+onBeforeUnmount(() => {
+    observer?.disconnect();
+    document.documentElement.style.removeProperty(STALE_BOTTOM);
+});
 </script>
 
 <template>
-    <div role="status" class="stale-notice" data-stale>
+    <div ref="box" role="status" class="stale-notice" data-stale>
         <span class="stale-text">{{ t(answered ? 'restaurants.staleFailed' : 'restaurants.stale', { time }) }}</span>
         <button type="button" class="stale-retry" data-stale-retry :disabled="busy" :aria-busy="busy" @click="emit('retry')">{{ t(busy ? 'restaurants.retrying' : 'restaurants.retry') }}</button>
     </div>
