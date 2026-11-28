@@ -87,6 +87,7 @@ async function setUp() {
                         button: '¿Dónde estoy?',
                         found: 'Listo',
                         close: 'Cerrar',
+                        imprecise: 'Ubicación aproximada',
                         problems: { denied: 'Sin permiso', signal: 'Sin señal', outside: 'Fuera', unsupported: 'Sin geolocalización' },
                     },
                     attribution: { button: 'Créditos del mapa', credit: '© colaboradores de OpenStreetMap' },

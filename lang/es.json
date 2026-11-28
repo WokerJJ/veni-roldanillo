@@ -43,6 +43,7 @@
     "map.locate_outside": "Estás fuera de la zona del mapa: solo cubre Roldanillo y sus alrededores. Cuando estés por acá, te mostramos en el mapa.",
     "map.locate_unsupported": "Este navegador no puede darnos tu ubicación. Probá abriendo Vení en otro navegador.",
     "map.locate_close": "Cerrar el aviso",
+    "map.locate_imprecise": "Tu ubicación es aproximada: el punto puede estar lejos de donde estás.",
     "map.loading": "Cargando el mapa…",
     "map.error": "No pudimos cargar el mapa. Revisá tu conexión y volvé a intentar.",
     "map.unavailable": "Por ahora no podemos mostrarte el mapa en este dispositivo.",

@@ -43,6 +43,7 @@
     "map.locate_outside": "You're outside the map's area: it only covers Roldanillo and its surroundings. Once you're here, we'll show you on the map.",
     "map.locate_unsupported": "This browser can't share your location. Try opening Vení in another browser.",
     "map.locate_close": "Close the notice",
+    "map.locate_imprecise": "Your location is approximate: the dot may be far from where you are.",
     "map.loading": "Loading the map…",
     "map.error": "We couldn't load the map. Check your connection and try again.",
     "map.unavailable": "We can't show the map on this device right now.",
