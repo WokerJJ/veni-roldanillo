@@ -196,6 +196,43 @@ describe('Home', () => {
         expect(settings.findAll('button')).toHaveLength(0);
     });
 
+    it('cada gancho del CSS de la bienvenida compacta existe en lo montado, y no depende del orden de las etiquetas', async () => {
+        const { wrapper, panel, network } = await mountHome();
+        const lunch = { date: '2026-10-07', description: 'Almuerzo de prueba: sopa y seco.', price: 14000 };
+        const css = ['SettingsMenu.vue', 'GuideTeaser.vue']
+            .flatMap((file) => [...readFileSync(`resources/js/components/${file}`, 'utf8').matchAll(/^<style[^>]*>([\s\S]*?)^<\/style>/gm)])
+            .map((match) => match[1] ?? '')
+            .join('\n')
+            .replace(/\/\*[\s\S]*?\*\//g, '');
+        const compact = [...css.matchAll(/([^{}]*\[data-sheet\][^{}]*)\{/g)].map((match) => match[1] ?? '');
+        const missing = new Set(compact.flatMap((selector) => selector.match(/\[data-[a-z-]+\]|\.guide-[a-z-]+/g) ?? []));
+        const hooks = missing.size;
+        const look = () => {
+            for (const hook of missing) {
+                if (panel().element.matches(hook) || panel().element.querySelector(hook) !== null) {
+                    missing.delete(hook);
+                }
+            }
+        };
+
+        // Cargando (las siluetas) y con los restaurantes ya llegados.
+        look();
+        network.requests[0]?.respond([restaurant({ lunch }), EL_GUADUAL]);
+        await flushPromises();
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        look();
+
+        expect(hooks).toBeGreaterThan(10);
+        expect([...missing]).toEqual([]);
+        // Ni «h1 + p + div» ni etiquetas sueltas: se rompen al mover el marcado.
+        expect(compact.filter((selector) => /\+|(?:^|[\s>(])(?:h1|h2|p|div|ul)\b/m.test(selector))).toEqual([]);
+        // `[data-sheet] ~ *` (map.css y TabBar.vue): el mapa va después del panel, como hermano.
+        const map = wrapper.get('section[aria-busy]').element;
+        expect(map.parentElement).toBe(panel().element.parentElement);
+        expect(panel().element.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     it('muestra el mapa de Roldanillo', async () => {
         const { map } = await mountHome();
 
@@ -225,7 +262,7 @@ describe('Home', () => {
         const { panel } = await mountHome();
 
         expect(panel().classes()).toEqual(expect.arrayContaining(['max-h-(--sheet-height)']));
-        expect(panel().attributes('style')).toContain('--sheet-height: 8.5rem');
+        expect(panel().attributes('style')).toContain('--sheet-height: 7.75rem');
     });
 
     it('al costado, el panel empieza debajo del crédito del mapa (arriba a la izquierda hasta 1024 px) y del aviso de datos guardados', async () => {
@@ -1586,10 +1623,10 @@ describe('Home con la barra de pestañas (#139, ADR 0041)', () => {
         const full = ':global([data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading]))';
 
         expect(css).toContain(`${full}) {`);
-        expect(css).toMatch(/inset: 0;\s*z-index: 20;\s*max-height: 100%;\s*padding: env\(safe-area-inset-top\) env\(safe-area-inset-right\) var\(--veni-tabbar-space\) env\(safe-area-inset-left\);/);
+        expect(css).toMatch(/inset: 0;\s*z-index: 20;\s*max-height: 100%;\s*padding: env\(safe-area-inset-top\) env\(safe-area-inset-right\) calc\(var\(--veni-tabbar-space\) \+ var\(--veni-update-prompt-space, 0px\)\) env\(safe-area-inset-left\);/);
         expect(css).toContain(`${full} > [data-sheet-handle]) {
     display: none;`);
-        expect(css).toContain(`${full} ~ *) {
+        expect(css).toContain(`${full} ~ :not([data-stale])) {
     visibility: hidden;`);
     });
 

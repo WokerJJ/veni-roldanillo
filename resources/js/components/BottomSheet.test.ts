@@ -82,7 +82,16 @@ describe('BottomSheet', () => {
         expect(handle().element.tagName).toBe('BUTTON');
         // El nombre no cambia: la altura nueva la dice la región viva.
         expect(handle().attributes('aria-label')).toBe('Cambiar el alto del panel');
-        expect(handle().classes()).toEqual(expect.arrayContaining(['side:hidden', 'touch-none', 'h-11', 'w-24']));
+        expect(handle().classes()).toEqual(expect.arrayContaining(['side:hidden', 'touch-none', 'h-6', 'w-24']));
+    });
+
+    it('en el celular el contenido empieza a 16 px, y la manija mide 24 px (WCAG 2.5.8) para no taparlo', async () => {
+        const { wrapper, handle } = await mountSheet();
+        const body = wrapper.get('[data-sheet-body]').classes();
+
+        expect(body).toContain('pt-4');
+        expect(body).not.toContain('sheet:pt-7');
+        expect(handle().classes()).not.toContain('h-11');
     });
 
     it('tocarla sube un escalón y, desde el completo, vuelve a asomado; cada cambio se anuncia', async () => {
@@ -151,7 +160,7 @@ describe('BottomSheet', () => {
         await drag(100, 900, { slow: true });
 
         expect(model.value).toBe('peek');
-        expect(section.attributes('style')).toContain('--sheet-height: 8.5rem');
+        expect(section.attributes('style')).toContain('--sheet-height: 7.75rem');
     });
 
     it('un toque sin moverse no es un arrastre: sube un escalón, como el clic', async () => {

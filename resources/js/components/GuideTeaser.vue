@@ -91,4 +91,29 @@ const PHOTOS = [empanada, cholado, sancocho] as const;
     flex-shrink: 0;
     color: var(--color-veni-mango);
 }
+
+/*
+ * En el panel al costado (`side:`, app.css) la tarjeta va baja, en un renglón:
+ * la frase queda para el lector de pantalla, como parte del nombre del enlace.
+ */
+@media (width >= 48rem), (width >= 30rem) and (height < 32rem) {
+    [data-sheet] .guide-teaser {
+        position: relative;
+        padding-block: 0.375rem;
+    }
+
+    [data-sheet] .guide-teaser-photos img {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    [data-sheet] .guide-teaser-sub {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
 </style>

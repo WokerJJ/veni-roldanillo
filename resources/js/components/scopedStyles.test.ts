@@ -167,6 +167,30 @@ describe('CSS scoped de los componentes (BUG-033)', () => {
         expect(declarations(file, `[data-theme='dark'] .stale-notice`)['border-color']).toBe('color-mix(in srgb, var(--veni-lila) 40%, var(--veni-ciruela))');
     });
 
+    it('la bienvenida compacta solo toca el panel flotante al costado: ni el de abajo, ni la barra lateral, ni sin mapa', () => {
+        const side = '(width >= 48rem), (width >= 30rem) and (height < 32rem)';
+
+        for (const file of ['resources/js/components/SettingsMenu.vue', 'resources/js/components/GuideTeaser.vue']) {
+            const { descriptor } = parse(readFileSync(file, 'utf8'), { filename: file });
+            const compact: { selector: string; media: string }[] = [];
+
+            for (const style of descriptor.styles) {
+                const { rawResult } = compileStyle({ source: style.content, filename: file, id: ID, scoped: style.scoped === true });
+                rawResult?.root.walkRules((rule) => {
+                    const media = rule.parent?.type === 'atrule' && 'params' in rule.parent ? rule.parent.params : '';
+
+                    // Lo de este bloque: lo que va en la media de `side:` o apunta al panel flotante.
+                    if (media === side || rule.selector.includes('[data-sheet')) {
+                        compact.push(...rule.selectors.map((selector) => ({ selector, media })));
+                    }
+                });
+            }
+
+            expect(compact.length).toBeGreaterThan(0);
+            expect(compact.filter(({ selector, media }) => media !== side || !selector.startsWith('[data-sheet] '))).toEqual([]);
+        }
+    });
+
     it('en computador la barra del pedido va sobre la columna del menú: la columna de la derecha no se acorta por ella (EVA-037)', () => {
         expect(compiledSelectors('resources/js/pages/Restaurants/Show.vue').filter((selector) => selector.includes('has-order-bar'))).toEqual([]);
     });
