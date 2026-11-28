@@ -148,6 +148,7 @@ return [
         'locate' => 'Where am I?',
         'locate_found' => 'Done: your location is on the map.',
         'locate_close' => 'Close the notice',
+        'locate_imprecise' => 'Your location is approximate: the dot may be far from where you are.',
         'locate_denied' => 'Location permission was not granted. Turn it on in the browser settings.',
         'locate_signal' => 'There is no location signal yet. Try outdoors.',
         'locate_outside' => 'You are outside the map area, which covers Roldanillo and its surroundings.',

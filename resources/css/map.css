@@ -181,6 +181,11 @@
     }
 }
 
+/* Ubicación con mucho error (locate.ts): sin el círculo, que teñiría todo el mapa. */
+.veni-imprecise .maplibregl-user-location-accuracy-circle {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .maplibregl-ctrl-geolocate-waiting .veni-ctrl-icon {
         animation: none;

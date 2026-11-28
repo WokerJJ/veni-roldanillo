@@ -149,6 +149,7 @@ return [
         'locate' => '¿Dónde estoy?',
         'locate_found' => 'Listo: tu ubicación está en el mapa.',
         'locate_close' => 'Cerrar el aviso',
+        'locate_imprecise' => 'Tu ubicación es aproximada: el punto puede estar lejos de donde estás.',
         'locate_denied' => 'No hay permiso de ubicación. Activalo en los ajustes del navegador.',
         'locate_signal' => 'Todavía no hay señal de ubicación. Probá al aire libre.',
         'locate_outside' => 'Estás fuera de la zona del mapa, que cubre Roldanillo y sus alrededores.',

@@ -51,3 +51,9 @@ Y del lado de la página: el panel del inicio tapa la parte de abajo del mapa en
 - En un celular acostado, o entre 480 y unos 780 px de ancho, el aviso y el panel se pueden cruzar: el aviso queda encima y se cierra.
 - Elegir un restaurante sigue centrándolo en el mapa entero (ADR 0018). El margen del panel, ya en el motor, está listo para usarse ahí y en la ruta de #11.
 - El arranque pasó de 81,7 a 81,9 kB: solo los textos y el panel que la página le pasa al mapa. El control y sus avisos suman al chunk del mapa, que queda en 324 kB.
+
+## Precisión posterior (2026-11-28): una ubicación aproximada
+
+Sin GPS (un computador, que se ubica por la red) el error puede ser de kilómetros. Con **más de 100 m** de error, el mapa no dibuja el círculo de precisión (tan grande que solo teñía todo de azul; el punto se queda) y junto al botón sale una nota: la ubicación es aproximada. La nota informa (`role="status"`); los problemas siguen siendo alertas.
+
+La nota está mientras las lecturas sigan siendo imprecisas: vuelve tras un error de señal o una oscilación de la precisión, y recentrar no la quita. Deja de volver cuando la persona la cierra (✕ o Escape), hasta el siguiente toque del botón; se va cuando la señal mejora o se apaga la ubicación. Una lectura igual a la anterior no reescribe el texto.

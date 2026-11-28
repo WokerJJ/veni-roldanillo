@@ -43,6 +43,8 @@ export interface LocateTexts {
     found: string;
     /** El nombre del botón que cierra un aviso. */
     close: string;
+    /** Que la ubicación tiene mucho error: puede estar lejos de la verdadera. */
+    imprecise: string;
     /** Cada aviso: qué pasó y qué se puede hacer. */
     problems: Readonly<Record<LocateProblem, string>>;
 }
@@ -79,6 +81,13 @@ export interface LocateControl {
 
 /** `GeolocationPositionError.PERMISSION_DENIED`. */
 const PERMISSION_DENIED = 1;
+
+/**
+ * Hasta cuántos metros de error se dibuja el círculo de precisión. Sin GPS (un
+ * computador, que se ubica por la red) puede ser de kilómetros: tan grande que
+ * no se le ve el borde y solo tiñe de azul todo el mapa. El punto se queda.
+ */
+const MAX_ACCURACY_CIRCLE_M = 100;
 
 /** Un ícono para un botón: decorativo, del color del texto (`currentColor`) y del tamaño que diga map.css. */
 export function iconElement(svg: string): SVGSVGElement {
@@ -119,8 +128,10 @@ export function iconElement(svg: string): SVGSVGElement {
 export function addLocateControl(map: MapLibreMap, create: () => GeolocateControl, initial: LocateTexts, padding: () => MapPadding): LocateControl {
     const container = map.getContainer();
     let texts = initial;
-    /** El aviso a la vista, si hay uno. */
-    let problem: LocateProblem | null = null;
+    /** El aviso a la vista, si hay uno: un problema o que la ubicación es aproximada. */
+    let problem: LocateProblem | 'imprecise' | null = null;
+    /** Quien usa la app cerró la nota de ubicación aproximada: no vuelve hasta otro toque. */
+    let dismissed = false;
     /** La ubicación está en el mapa. */
     let located = false;
     /**
@@ -152,7 +163,6 @@ export function addLocateControl(map: MapLibreMap, create: () => GeolocateContro
     // al cerrarse.
     const notice = document.createElement('div');
     notice.className = 'veni-locate-notice';
-    notice.setAttribute('role', 'alert');
     const message = document.createElement('p');
     const close = document.createElement('button');
     close.type = 'button';
@@ -177,11 +187,17 @@ export function addLocateControl(map: MapLibreMap, create: () => GeolocateContro
     const restoreButton = (): void => {
         const nowPressed = button.getAttribute('aria-pressed') === 'true';
 
-        if (pressed && !nowPressed) {
-            emit({ type: 'off' });
-        }
-
+        const turnedOff = pressed && !nowPressed;
         pressed = nowPressed;
+
+        if (turnedOff) {
+            emit({ type: 'off' });
+
+            // Sin ubicación no hay nada aproximado que anotar.
+            if (problem === 'imprecise') {
+                hide();
+            }
+        }
 
         if (ready()) {
             if (button.disabled) {
@@ -211,15 +227,38 @@ export function addLocateControl(map: MapLibreMap, create: () => GeolocateContro
         }
     };
 
+    /** Escribe solo lo que cambia: reescribir igual haría que el lector lo repita. */
+    const write = (node: HTMLElement, text: string): void => {
+        if (node.textContent !== text) {
+            node.textContent = text;
+        }
+    };
+
     const render = (): void => {
         restoreButton();
-        close.setAttribute('aria-label', texts.close);
-        announcer.textContent = located ? texts.found : '';
+
+        if (close.getAttribute('aria-label') !== texts.close) {
+            close.setAttribute('aria-label', texts.close);
+        }
+
+        write(announcer, located ? texts.found : '');
 
         if (problem === null) {
             notice.remove();
         } else {
-            message.textContent = texts.problems[problem];
+            // La nota informa (`status`); un problema interrumpe (`alert`).
+            const role = problem === 'imprecise' ? 'status' : 'alert';
+
+            if (notice.getAttribute('role') !== role) {
+                // Vuelve a entrar con su papel nuevo, salvo que tenga el foco.
+                if (!notice.contains(document.activeElement)) {
+                    notice.remove();
+                }
+
+                notice.setAttribute('role', role);
+            }
+
+            write(message, problem === 'imprecise' ? texts.imprecise : texts.problems[problem]);
 
             // Justo después del botón también en el orden del teclado: su
             // esquina termina con él, y el aviso va a continuación.
@@ -254,6 +293,7 @@ export function addLocateControl(map: MapLibreMap, create: () => GeolocateContro
 
     /** Lo cierra quien lo leyó: el foco vuelve al botón del que salió. */
     const onClose = (): void => {
+        dismissed ||= problem === 'imprecise';
         problem = null;
         render();
         button.focus();
@@ -272,8 +312,15 @@ export function addLocateControl(map: MapLibreMap, create: () => GeolocateContro
     // fallaría al pedirla: el toque no le llega y el aviso lo explica.
     const onClick = (event: MouseEvent): void => {
         shown.clear();
+        dismissed = false;
         located = false;
-        hide();
+
+        // La nota sigue hasta que otra lectura diga otra cosa: recentrar no trae ninguna.
+        if (problem === 'imprecise') {
+            render();
+        } else {
+            hide();
+        }
 
         if (!(navigator as Partial<Navigator>).geolocation) {
             event.stopPropagation();
@@ -281,10 +328,21 @@ export function addLocateControl(map: MapLibreMap, create: () => GeolocateContro
         }
     };
 
-    const onFound = (event: { coords: { longitude: number; latitude: number } }): void => {
+    const onFound = (event: { coords: { longitude: number; latitude: number; accuracy: number } }): void => {
         shown.clear();
         located = true;
-        hide();
+        // El círculo lo pinta MapLibre: map.css lo oculta con esta clase.
+        const imprecise = event.coords.accuracy > MAX_ACCURACY_CIRCLE_M;
+        container.classList.toggle('veni-imprecise', imprecise);
+
+        // La nota está mientras la lectura sea aproximada, salvo cerrada; lo demás ya no vale.
+        if (imprecise && !dismissed) {
+            problem = 'imprecise';
+            render();
+        } else {
+            hide();
+        }
+
         emit({ type: 'position', at: [event.coords.longitude, event.coords.latitude] });
     };
 

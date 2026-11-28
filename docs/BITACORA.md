@@ -226,3 +226,11 @@ Diario de avance del proyecto: qué se hizo en cada bloque, decisiones y aprendi
 - **Revisión y correcciones.** Tres revisiones sin críticos ni altos; se corrigieron siete hallazgos: el servidor ya no deja bajar el +18 de una bebida del catálogo, la página del dueño muestra también el inglés que él firma, una presentación solo vale si ella, su producto y su grupo están activos (validadas con una sola consulta, no 300), una captura sin carta y una con carta vacía tienen la misma huella, y marca, nombre y presentación del catálogo son únicos sin contar mayúsculas ni espacios. Un contrato compartido (`tests/contracts/dish-name.json`) ata el nombre del plato entre PHP y TypeScript, y destapó una divergencia real. Quedan abiertos: el orden de `MENU_EXISTS` (baja) y que aprobar una captura vinculada pisa horarios y categorías de la ficha oculta, a decidir en la etapa 3.
 - Aprendizajes: una prueba que espera una excepción de Eloquent no sirve con Filament, que responde 404; probar con la petición real. Y no repetir la marca cuando el producto ya la nombra («Cerveza Águila»), igual en servidor y en teléfono.
 - **Siguen:** la revisión del equipo, el texto de autorización 0.2 y las normas del alcohol con un abogado, y la etapa 3 (corregir fichas existentes).
+
+## 2026-11-28 · Parte 21 · El mapa con más lugar: crédito, panel, lista y ubicación aproximada
+
+- **Crédito del mapa:** desde 768 px va abajo a la derecha y se pliega tras 5 segundos **de verse** (no mientras el mapa carga ni bajo la lista). Sobre el #155: no se recuerda por sesión; en cada carga vuelve a verse.
+- **Panel:** menos espacio vacío arriba en el celular (la manija baja a 24 px y el asomado a 7,75 rem), bienvenida compacta al costado y lista a pantalla completa a todo el ancho, con el aviso de datos guardados a la vista.
+- **«¿Dónde estoy?»:** con más de 100 m de error se oculta el círculo y una nota dice que la ubicación es aproximada (ADR 0019 y 0041, con su precisión posterior).
+- Aprendizaje: un plazo para «que se vea» se cuenta desde que se ve, no desde que el elemento se crea.
+- **Siguen:** revisar en un navegador y un celular real, y decidir qué mostrar en las distancias de la lista cuando la ubicación es aproximada.

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { flushPromises } from '@vue/test-utils';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { GeolocateControl } from 'maplibre-gl';
@@ -15,6 +18,7 @@ const TEXTS: LocateTexts = {
     button: '¿Dónde estoy?',
     found: 'Listo: tu ubicación está en el mapa.',
     close: 'Cerrar el aviso',
+    imprecise: 'Ubicación aproximada.',
     problems: { denied: 'Sin permiso.', signal: 'Sin señal.', outside: 'Fuera del mapa.', unsupported: 'Sin geolocalización.' },
 };
 
@@ -50,7 +54,7 @@ function setUp(padding: () => MapPadding = () => ({ ...NO_PADDING })) {
         map,
         locate,
         button: () => host.querySelector<HTMLButtonElement>('button.maplibregl-ctrl-geolocate'),
-        notice: () => host.querySelector('[role="alert"]'),
+        notice: () => host.querySelector<HTMLElement>('.veni-locate-notice'),
     };
 }
 
@@ -122,6 +126,147 @@ describe('addLocateControl', () => {
             { maxZoom: 16, padding: { ...NO_PADDING, bottom: 300 } },
             { maxZoom: 16, padding: { ...NO_PADDING, left: 200 } },
         ]);
+    });
+
+    it('con más de 100 m de error marca el mapa para ocultar el círculo, y lo quita cuando la señal mejora', async () => {
+        const { device, button } = setUp();
+        await flushPromises();
+        button()?.click();
+
+        device.move({ ...PLAZA, accuracy: 100 });
+        expect(host.classList.contains('veni-imprecise')).toBe(false);
+
+        device.move({ ...PLAZA, accuracy: 101 });
+        expect(host.classList.contains('veni-imprecise')).toBe(true);
+
+        device.move({ ...PLAZA, accuracy: 12 });
+        expect(host.classList.contains('veni-imprecise')).toBe(false);
+    });
+
+    it('avisa que la ubicación es aproximada; cerrado, no vuelve con cada lectura, y la ruta la sigue recibiendo', async () => {
+        const { device, locate, button, notice } = setUp();
+        await flushPromises();
+        const events: string[] = [];
+        locate.subscribe((event) => events.push(event.type));
+        button()?.click();
+
+        device.move({ ...PLAZA, accuracy: 5000 });
+        expect(notice()?.textContent).toContain('Ubicación aproximada.');
+        expect(host.querySelector('[aria-live="polite"]')?.textContent).toBe(TEXTS.found);
+        expect(events).toEqual(['position']);
+
+        notice()?.querySelector('button')?.click();
+        device.move({ ...PLAZA, accuracy: 4000 });
+        expect(notice()).toBeNull();
+    });
+
+    it('la nota de ubicación aproximada se va cuando la señal mejora', async () => {
+        const { device, button, notice } = setUp();
+        await flushPromises();
+        button()?.click();
+
+        device.move({ ...PLAZA, accuracy: 5000 });
+        device.move({ ...PLAZA, accuracy: 4000 });
+        expect(notice()).not.toBeNull();
+
+        device.move({ ...PLAZA, accuracy: 12 });
+        expect(notice()).toBeNull();
+    });
+
+    it('tras un error de señal, la nota vuelve con la siguiente lectura imprecisa', async () => {
+        const { device, button, notice } = setUp();
+        await flushPromises();
+        button()?.click();
+
+        device.move({ ...PLAZA, accuracy: 5000 });
+        device.fail(3);
+        expect(notice()?.textContent).toContain('Sin señal.');
+        expect(notice()?.getAttribute('role')).toBe('alert');
+
+        device.move({ ...PLAZA, accuracy: 5000 });
+        expect(notice()?.textContent).toContain('Ubicación aproximada.');
+        expect(notice()?.getAttribute('role')).toBe('status');
+    });
+
+    it('si la precisión oscila, la nota vuelve cada vez que la ubicación es imprecisa', async () => {
+        const { device, button, notice } = setUp();
+        await flushPromises();
+        button()?.click();
+
+        device.move({ ...PLAZA, accuracy: 5000 });
+        device.move({ ...PLAZA, accuracy: 12 });
+        device.move({ ...PLAZA, accuracy: 5000 });
+
+        expect(notice()?.textContent).toContain('Ubicación aproximada.');
+    });
+
+    it('al recentrar, la nota sigue sin esperar otra lectura; al apagar la ubicación, se va', async () => {
+        const { device, map, button, notice } = setUp();
+        await flushPromises();
+        button()?.click();
+        device.move({ ...PLAZA, accuracy: 5000 });
+
+        // Otro mueve la cámara: el control pasa a segundo plano, y tocarlo recentra.
+        map.jumpTo({ center: [PLAZA.longitude, PLAZA.latitude] });
+        expect(button()?.classList.contains('maplibregl-ctrl-geolocate-background')).toBe(true);
+        button()?.click();
+        await flushPromises();
+        expect(notice()?.textContent).toContain('Ubicación aproximada.');
+
+        button()?.click();
+        await flushPromises();
+        expect(button()?.getAttribute('aria-pressed')).toBe('false');
+        expect(notice()).toBeNull();
+    });
+
+    it('cerrada con Escape, tampoco vuelve', async () => {
+        const { device, button, notice } = setUp();
+        await flushPromises();
+        button()?.click();
+        device.move({ ...PLAZA, accuracy: 5000 });
+
+        notice()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        device.move({ ...PLAZA, accuracy: 5000 });
+
+        expect(notice()).toBeNull();
+    });
+
+    it('la segunda lectura imprecisa no reescribe nada: el lector no la repite', async () => {
+        const { device, button, notice } = setUp();
+        await flushPromises();
+        button()?.click();
+        device.move({ ...PLAZA, accuracy: 5000 });
+        const observer = new MutationObserver(() => undefined);
+
+        for (const node of [notice(), host.querySelector('[aria-live="polite"]')]) {
+            observer.observe(node as Node, { subtree: true, childList: true, characterData: true, attributes: true });
+        }
+
+        device.move({ ...PLAZA, accuracy: 4000 });
+
+        expect(observer.takeRecords()).toEqual([]);
+        observer.disconnect();
+    });
+
+    it('un problema posterior a la nota la reemplaza, como alerta', async () => {
+        const { device, button, notice } = setUp();
+        await flushPromises();
+        button()?.click();
+        device.move({ ...PLAZA, accuracy: 5000 });
+
+        device.fail(1);
+        await flushPromises();
+
+        expect(host.querySelectorAll('.veni-locate-notice')).toHaveLength(1);
+        expect(notice()?.getAttribute('role')).toBe('alert');
+        expect(notice()?.textContent).toContain('Sin permiso.');
+    });
+
+    it('con la ubicación imprecisa, map.css oculta solo el círculo: el punto sigue', () => {
+        const css = readFileSync(resolve(process.cwd(), 'resources/css/map.css'), 'utf8');
+
+        expect(css).toMatch(/\.veni-imprecise \.maplibregl-user-location-accuracy-circle \{\s*display: none;\s*\}/);
+        expect(css).not.toMatch(/\.veni-imprecise \.maplibregl-user-location-dot/);
     });
 
     it('con el permiso negado cambia el control por uno nuevo: el aviso sigue y el foco pasa a su botón', async () => {

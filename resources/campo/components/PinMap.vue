@@ -46,6 +46,7 @@ onMounted(async () => {
                     button: t('map.locate'),
                     found: t('map.locate_found'),
                     close: t('map.locate_close'),
+                    imprecise: t('map.locate_imprecise'),
                     problems: {
                         denied: t('map.locate_denied'),
                         signal: t('map.locate_signal'),
