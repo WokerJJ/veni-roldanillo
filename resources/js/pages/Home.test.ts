@@ -262,7 +262,7 @@ describe('Home', () => {
         const { panel } = await mountHome();
 
         expect(panel().classes()).toEqual(expect.arrayContaining(['max-h-(--sheet-height)']));
-        expect(panel().attributes('style')).toContain('--sheet-height: 8.5rem');
+        expect(panel().attributes('style')).toContain('--sheet-height: 7.75rem');
     });
 
     it('al costado, el panel empieza debajo del crédito del mapa (arriba a la izquierda hasta 1024 px) y del aviso de datos guardados', async () => {

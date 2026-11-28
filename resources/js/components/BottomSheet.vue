@@ -214,7 +214,7 @@ defineExpose({ root, settled });
         <button
             v-if="!props.docked"
             type="button"
-            class="absolute top-0 left-1/2 z-10 flex h-11 w-24 -translate-x-1/2 cursor-grab touch-none justify-center rounded-full pt-2 side:hidden"
+            class="absolute top-0 left-1/2 z-10 flex h-6 w-24 -translate-x-1/2 cursor-grab touch-none justify-center rounded-full pt-2 side:hidden"
             :aria-label="t('sheet.handle')"
             data-sheet-handle
             @pointerdown="onPointerDown"
@@ -227,7 +227,7 @@ defineExpose({ root, settled });
         >
             <span class="h-1 w-10 rounded-full bg-ink-muted/60" />
         </button>
-        <div data-sheet-body class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-4 sheet:pb-2" :class="props.docked ? 'pt-4' : 'pt-4 sheet:pt-7'">
+        <div data-sheet-body class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4 pb-4 sheet:pb-2">
             <slot />
         </div>
         <!-- Después de lo de adentro: su estado se anuncia y se encuentra primero. -->

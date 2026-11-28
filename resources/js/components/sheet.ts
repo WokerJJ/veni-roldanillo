@@ -12,7 +12,7 @@ export type SheetSnap = (typeof SNAPS)[number];
  * («Sugerime algo», los almuerzos) en la bienvenida (#139), o el nombre en el
  * resumen. Antes, 7,5: el título y «Ver la lista».
  */
-export const PEEK_REM = 8.5;
+export const PEEK_REM = 7.75;
 
 /**
  * La franja de arriba que el panel completo deja libre, en rem: la de los
