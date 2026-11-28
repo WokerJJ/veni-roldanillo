@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/WokerJJ/veni-roldanillo/compare/v0.9.0...v0.9.1) (2026-11-28)
+
+
+### Correcciones
+
+* el panel lateral no tapa el crédito del mapa ni queda bajo los avisos ([#194](https://github.com/WokerJJ/veni-roldanillo/issues/194)) ([#195](https://github.com/WokerJJ/veni-roldanillo/issues/195)) ([e3b050b](https://github.com/WokerJJ/veni-roldanillo/commit/e3b050bc03e8adfb925d5515e3ca78cbf13af7e8))
+
 ## [0.9.0](https://github.com/WokerJJ/veni-roldanillo/compare/v0.8.2...v0.9.0) (2026-11-27)
 
 
