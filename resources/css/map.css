@@ -324,6 +324,18 @@
     max-width: calc(100vw - 92px);
 }
 
+/*
+ * Desde 768 px, junto al panel del inicio (data-sheet, BottomSheet.vue), va
+ * abajo a la derecha (attribution.ts): sobre la barra de pestañas y el aviso de
+ * versión nueva, con el «i» en la esquina. El tope de ancho deja libre el panel
+ * (24 rem y su margen) aunque la letra sea grande: el texto pasa a dos líneas.
+ */
+[data-sheet] ~ * .maplibregl-ctrl-bottom-right .maplibregl-ctrl.veni-attrib {
+    flex-direction: row-reverse;
+    margin-bottom: calc(var(--veni-tabbar-space) + var(--veni-update-prompt-space, 0px) + 8px);
+    max-width: calc(100vw - 25rem - 18px);
+}
+
 .veni-attrib-button {
     display: inline-flex;
     flex-shrink: 0;

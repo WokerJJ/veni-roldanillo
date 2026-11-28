@@ -252,6 +252,8 @@ describe('MapView', () => {
             expect(skeleton().exists()).toBe(true);
             expect(skeleton().text()).toBe('Cargando el mapa…');
             expect(skeleton().attributes('data-map-skeleton')).toBeDefined();
+            // El crédito del mapa lo busca como hermano del contenedor (map/attribution.ts).
+            expect(skeleton().element.parentElement?.querySelector(':scope > .maplibregl-map')).not.toBeNull();
             // Debajo del panel (z-10) y encima de los botones del mapa.
             expect(skeleton().attributes('style')).toContain('z-index: 5');
             expect(region().attributes('aria-busy')).toBe('true');
@@ -532,6 +534,21 @@ describe('MapView', () => {
             expect(created.container.querySelectorAll('.maplibregl-ctrl-attrib, .veni-attrib')).toHaveLength(1);
             expect(credit(created).button?.getAttribute('aria-expanded')).toBe('true');
             expect(created.controls).toHaveLength(3);
+        });
+
+        it('desde 768 px y hasta el computador, con el panel al costado, va compacto abajo a la derecha', async () => {
+            const { SIDE_QUERY } = await import('@/map/attribution');
+            const media = stubMedia((query) => query === SIDE_QUERY);
+            const { loadedMap } = await mountMap();
+            const created = await loadedMap();
+
+            expect(created.container.querySelector('.maplibregl-ctrl-bottom-right .veni-attrib-button')).not.toBeNull();
+            expect(credit(created).button).toBeNull();
+
+            // Achicar la ventana lo devuelve arriba a la izquierda, sin repetirlo.
+            media.change(phoneWidth);
+            expect(credit(created).button).not.toBeNull();
+            expect(created.container.querySelectorAll('.veni-attrib')).toHaveLength(1);
         });
 
         it('la consulta del ancho es la del computador (ADR 0037)', async () => {

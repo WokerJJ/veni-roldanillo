@@ -265,9 +265,10 @@ const hasSampleData = computed(() => restaurants.value.some(({ fictitious }) => 
  * o flotando encima del mapa (`floating`): el panel de abajo en un celular
  * vertical (`sheet:`, ADR 0022), que deja libre la barra de pestañas (#139)
  * y se corre encima del aviso de versión nueva, o al costado (`side:`),
- * arriba a la izquierda pero debajo del crédito compacto del mapa, que hasta
- * 1024 px ocupa esa esquina, y del aviso de datos guardados si se ve
- * (--veni-stale-bottom, StaleNotice.vue), sin pasar del alto del mapa ni
+ * arriba a la izquierda, debajo del aviso de datos guardados si se ve
+ * (--veni-stale-bottom, StaleNotice.vue) y, por debajo de 768 px (un celular
+ * acostado), también del crédito compacto del mapa, que ahí ocupa esa esquina
+ * (desde 768 px va abajo a la derecha, map/attribution.ts), sin pasar del alto del mapa ni
  * quedar debajo del aviso de versión nueva. Sólido (#139, ADR
  * 0041): al 95 % se veían los marcadores y las calles detrás del texto.
  *
@@ -293,7 +294,7 @@ const LAYOUTS = {
     },
     floating: {
         page: '',
-        sheet: 'absolute inset-x-2 bottom-[calc(var(--veni-tabbar-space)_+_var(--veni-update-prompt-space,0px))] max-h-(--sheet-height) rounded-veni-lg border border-line bg-canvas shadow-lg veni-safe-side side:inset-x-auto side:[--veni-side-top:max(10px_+_var(--veni-touch-min)_+_10px_+_env(safe-area-inset-top,0px),var(--veni-stale-bottom,0px))] side:top-(--veni-side-top) side:bottom-auto side:left-4 side:max-h-[calc(100%_-_var(--veni-side-top)_-_var(--veni-tabbar-space)_-_var(--veni-update-prompt-space,0px))] side:w-[calc(100%_-_2rem)] side:max-w-sm',
+        sheet: 'absolute inset-x-2 bottom-[calc(var(--veni-tabbar-space)_+_var(--veni-update-prompt-space,0px))] max-h-(--sheet-height) rounded-veni-lg border border-line bg-canvas shadow-lg veni-safe-side side:inset-x-auto side:[--veni-side-top:max(10px_+_var(--veni-touch-min)_+_10px_+_env(safe-area-inset-top,0px),var(--veni-stale-bottom,0px))] side:md:[--veni-side-top:max(1rem,env(safe-area-inset-top,0px),var(--veni-stale-bottom,0px))] side:top-(--veni-side-top) side:bottom-auto side:left-4 side:max-h-[calc(100%_-_var(--veni-side-top)_-_var(--veni-tabbar-space)_-_var(--veni-update-prompt-space,0px))] side:w-[calc(100%_-_2rem)] side:max-w-sm',
         map: '',
         footer: 'contents',
     },

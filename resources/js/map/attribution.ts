@@ -5,14 +5,18 @@
  * En computador (desde 1024 px) es la de MapLibre, desplegada abajo a la
  * derecha con el texto y el enlace que trae el estilo de veni-mapa.
  *
- * En el celular es compacta, arriba a la izquierda, frente a los botones de
- * zoom: al cargar el mapa se ve el crédito («© colaboradores de
- * OpenStreetMap», un enlace a los créditos de la app) junto a un botón
- * redondo «i» de 44 px; con el primer toque o movimiento del mapa el crédito
- * se pliega y queda el botón, que lo vuelve a abrir. Es lo que acepta la guía
- * de atribución de la OSMF para pantallas chicas: plegada, siempre a un toque,
- * y a la vista al cargar. Así abajo no queda una franja suelta entre el panel
- * y la barra de pestañas.
+ * Por debajo es compacta: al cargar el mapa se ve el crédito («©
+ * colaboradores de OpenStreetMap», un enlace a los créditos de la app) junto a
+ * un botón redondo «i» de 44 px; con el primer toque o movimiento del mapa, o
+ * solo tras 5 segundos a la vista, el crédito se pliega y queda el botón, que lo
+ * vuelve a abrir. Es lo que acepta la guía de atribución de la OSMF: plegada, siempre a
+ * un toque, y a la vista al cargar.
+ *
+ * En un celular vertical va arriba a la izquierda, frente a los botones de
+ * zoom: así abajo no queda una franja suelta entre el panel y la barra de
+ * pestañas. Desde 768 px el panel del inicio va al costado y ocupa la
+ * izquierda: el crédito baja a la derecha, sobre la barra, y el panel no tiene
+ * que empezar debajo de él.
  *
  * El control propio, y no el `compact` de MapLibre: aquel es un `<details>`
  * que queda abierto aunque se vea plegado (el lector oye «expandido»), solo
@@ -62,6 +66,21 @@ const INTERACTIONS = ['mousedown', 'touchstart', 'movestart'] as const;
  */
 export const WIDE_QUERY = '(min-width: 64rem)';
 
+/**
+ * Desde este ancho el crédito compacto va abajo a la derecha: al lado del
+ * panel del inicio (24 rem) queda lugar para el texto. Es el `md` de Home.vue.
+ */
+export const SIDE_QUERY = '(min-width: 48rem)';
+
+/**
+ * Cuánto se ve el crédito antes de plegarse solo, si nadie toca el mapa: la
+ * guía de atribución de la OSMF pide al menos 5 segundos.
+ */
+const AUTO_CLOSE_MS = 5000;
+
+/** Cada cuánto se mira si el crédito se ve. */
+const LOOK_MS = 250;
+
 let ids = 0;
 
 class CompactAttribution implements IControl {
@@ -70,6 +89,9 @@ class CompactAttribution implements IControl {
     private readonly button = document.createElement('button');
     private readonly panel = document.createElement('p');
     private readonly link = document.createElement('a');
+    private timer: number | undefined;
+    /** Las miradas seguidas en que el crédito se vio. */
+    private looks = 0;
 
     constructor(private texts: AttributionTexts) {
         ids += 1;
@@ -98,6 +120,9 @@ class CompactAttribution implements IControl {
             map.on(type, this.onInteraction);
         }
 
+        this.looks = 0;
+        this.timer = window.setInterval(this.look, LOOK_MS);
+
         return this.container;
     }
 
@@ -107,6 +132,7 @@ class CompactAttribution implements IControl {
         }
 
         this.button.removeEventListener('click', this.toggle);
+        window.clearInterval(this.timer);
         this.container.remove();
         this.map = null;
     }
@@ -123,7 +149,38 @@ class CompactAttribution implements IControl {
         this.panel.hidden = !open;
     }
 
+    /**
+     * Los 5 segundos son de crédito a la vista, no desde que se añade: antes el
+     * mapa está oculto mientras carga, MapView.vue puede tenerle encima su
+     * esqueleto y la lista a pantalla completa lo oculta (TabBar.vue). Si se
+     * tapa antes de cumplirse, empieza de nuevo. Se mira cada tanto, con la
+     * visibilidad heredada: nada de eso avisa.
+     */
+    private seen(): boolean {
+        const skeleton = this.map?.getContainer().parentElement?.querySelector(':scope > [data-map-skeleton]');
+
+        return !skeleton && this.container.isConnected && window.getComputedStyle(this.container).visibility !== 'hidden';
+    }
+
+    /** Con el foco en el crédito no se pliega: el enlace no desaparece bajo quien lo usa. */
+    private readonly look = (): void => {
+        this.looks = this.seen() ? this.looks + 1 : 0;
+
+        // La primera mirada empieza la cuenta: todavía no ha pasado nada.
+        if (this.looks <= AUTO_CLOSE_MS / LOOK_MS) {
+            return;
+        }
+
+        window.clearInterval(this.timer);
+
+        if (!this.panel.contains(document.activeElement)) {
+            this.setOpen(false);
+        }
+    };
+
     private readonly toggle = (): void => {
+        // Quien lo abre o lo cierra decide: ya no se pliega solo.
+        window.clearInterval(this.timer);
         this.setOpen(this.button.getAttribute('aria-expanded') !== 'true');
     };
 
@@ -135,12 +192,13 @@ class CompactAttribution implements IControl {
 }
 
 /**
- * Pone la atribución que va con el ancho de ahora y la cambia al cruzar
+ * Pone la atribución que va con el ancho de ahora y la cambia al cruzar 768 o
  * 1024 px (girar la tableta, agrandar la ventana). `full` crea la de MapLibre
  * (la crea engine.ts, que es quien importa sus clases).
  */
 export function addAttribution(map: MapLibreMap, full: () => IControl, texts: AttributionTexts): AttributionHandle {
     const wide = window.matchMedia(WIDE_QUERY);
+    const side = window.matchMedia(SIDE_QUERY);
     let current: IControl | null = null;
     let compact: CompactAttribution | null = null;
     let labels = texts;
@@ -152,11 +210,12 @@ export function addAttribution(map: MapLibreMap, full: () => IControl, texts: At
 
         compact = wide.matches ? null : new CompactAttribution(labels);
         current = compact ?? full();
-        map.addControl(current, compact ? 'top-left' : 'bottom-right');
+        map.addControl(current, compact && !side.matches ? 'top-left' : 'bottom-right');
     };
 
     place();
     wide.addEventListener('change', place);
+    side.addEventListener('change', place);
 
     return {
         relabel(next) {
@@ -165,6 +224,7 @@ export function addAttribution(map: MapLibreMap, full: () => IControl, texts: At
         },
         dispose() {
             wide.removeEventListener('change', place);
+            side.removeEventListener('change', place);
         },
     };
 }

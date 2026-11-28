@@ -82,6 +82,16 @@ describe('el aviso de «¿Dónde estoy?» con el panel al costado', () => {
     });
 });
 
+describe('el crédito compacto abajo a la derecha, junto al panel del inicio', () => {
+    it('sube sobre la barra de pestañas y el aviso de versión nueva, y no se mete debajo del panel', () => {
+        const rule = /\[data-sheet\] ~ \* \.maplibregl-ctrl-bottom-right \.maplibregl-ctrl\.veni-attrib \{([^}]*)\}/.exec(mapCss)?.[1] ?? '';
+
+        expect(rule).toMatch(/flex-direction: row-reverse;/);
+        expect(rule).toMatch(/margin-bottom: calc\(var\(--veni-tabbar-space\) \+ var\(--veni-update-prompt-space, 0px\) \+ 8px\);/);
+        expect(rule).toMatch(/max-width: calc\(100vw - 25rem - 18px\);/);
+    });
+});
+
 describe('la lista a pantalla completa ocupa todo el ancho, también donde el panel va al costado', () => {
     const full = '[data-sheet]:has(> [data-sheet-body] > :is([data-full-list], [data-list-loading]))';
     const side = '@media (width >= 48rem), (width >= 30rem) and (height < 32rem) {';
