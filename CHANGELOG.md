@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/WokerJJ/veni-roldanillo/compare/v0.9.1...v0.10.0) (2026-11-28)
+
+
+### Funcionalidades
+
+* avisar cuando la ubicación es aproximada ([#199](https://github.com/WokerJJ/veni-roldanillo/issues/199)) ([#203](https://github.com/WokerJJ/veni-roldanillo/issues/203)) ([c586f39](https://github.com/WokerJJ/veni-roldanillo/commit/c586f39cdd26fcec531500a39496b46d7ce97993))
+
+
+### Correcciones
+
+* el crédito del mapa va abajo a la derecha desde 768 px y se pliega solo ([#198](https://github.com/WokerJJ/veni-roldanillo/issues/198)) ([#202](https://github.com/WokerJJ/veni-roldanillo/issues/202)) ([3eb3587](https://github.com/WokerJJ/veni-roldanillo/commit/3eb35874a472c9de4e43e0aa9b4d676f247f7270))
+* la lista y el panel del inicio aprovechan la pantalla en anchos medianos ([#197](https://github.com/WokerJJ/veni-roldanillo/issues/197)) ([#200](https://github.com/WokerJJ/veni-roldanillo/issues/200)) ([bff9da6](https://github.com/WokerJJ/veni-roldanillo/commit/bff9da65cef82da27fd1d53b4bf702a9b7661145))
+
 ## [0.9.1](https://github.com/WokerJJ/veni-roldanillo/compare/v0.9.0...v0.9.1) (2026-11-28)
 
 
