@@ -35,7 +35,8 @@ Cerrada: versión 0.1.0.
 - [x] Páginas legales: tratamiento de datos, términos, política de reseñas (#23, ADR 0030; borradores pendientes de revisión jurídica)
 - [x] Mapa y lista sin señal: la última lista de restaurantes guardada en el teléfono, con su hora, también en la página sin conexión (#144, ADR 0046); arranque más liviano (ADR 0047)
 - [x] Modo Campo, etapa 1: fichas levantadas en el local con dos firmas, la del administrador y la del dueño por enlace (#165, ADR 0048). El texto de autorización es provisional hasta una revisión jurídica
-- [ ] Modo Campo, etapa 2 (menú y catálogo de marcas, con aviso de mayores de 18 en las bebidas alcohólicas) y etapa 3 (corregir fichas existentes con una propuesta de cambios)
+- [x] Modo Campo, etapa 2: menú y catálogo de marcas, con aviso de mayores de 18 en las bebidas alcohólicas (#175)
+- [ ] Modo Campo, etapa 3: corregir fichas existentes con una propuesta de cambios
 
 ## Piloto
 
