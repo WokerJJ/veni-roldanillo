@@ -700,7 +700,7 @@ onBeforeUnmount(() => {
                 v-if="canHide"
                 ref="hideButton"
                 type="button"
-                class="absolute top-1 right-1 z-10 hidden size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface side:inline-flex"
+                class="absolute top-2 right-4 z-10 hidden size-11 items-center justify-center rounded-full bg-canvas text-ink-muted hover:bg-surface side:inline-flex"
                 :aria-label="t('home.panel_hide')"
                 :title="t('home.panel_hide')"
                 data-panel-hide
@@ -709,7 +709,7 @@ onBeforeUnmount(() => {
                 <Icon name="cerrar" :size="20" />
             </button>
             <!-- El título de la página sigue en el documento aunque el panel muestre otra cosa. -->
-            <h1 data-welcome-heading :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel, 'side:pr-9': canHide }]">{{ t('home.heading') }}</h1>
+            <h1 data-welcome-heading :class="[!desktop && panelParts && (selected || listOpen) ? 'sr-only' : 'text-lg md:text-2xl', { 'sheet:sr-only': quietPanel, 'side:pr-11': canHide }]">{{ t('home.heading') }}</h1>
 
             <RestaurantSummary
                 v-if="selected && panelParts && !desktop"
@@ -891,7 +891,7 @@ onBeforeUnmount(() => {
             v-if="hidden"
             ref="showButton"
             type="button"
-            class="absolute bottom-[calc(var(--veni-tabbar-space)_+_var(--veni-update-prompt-space,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] z-10 hidden min-h-touch items-center gap-2 rounded-full border border-line bg-canvas px-4 text-sm font-semibold shadow-lg side:inline-flex"
+            class="absolute bottom-[calc(var(--veni-tabbar-space)_+_var(--veni-update-prompt-space,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] z-10 hidden min-h-touch items-center gap-2 rounded-full border border-line bg-canvas px-4 text-sm font-semibold shadow-lg hover:bg-surface side:inline-flex"
             data-panel-show
             @click="toggleSide(false)"
         >
