@@ -47,3 +47,11 @@ El arranque estaba en 82,9 kB de 83, y el ADR 0020 fijó qué hacer antes de sub
 ## Precisión: la navegación del celular (#139)
 
 - El panel es sólido, el asomado mide 8,5 rem (el buscador y una fila de botones, en lugar del título y «Ver la lista»), los filtros van en píldoras bajo el buscador y la franja de abajo suma la barra de pestañas. Ver el ADR 0041.
+
+## Precisión: cerrar la bienvenida al costado (#206)
+
+- Donde el panel va al costado (`side:`), una ✕ lo cierra para ver solo el mapa y «Mostrar el panel» lo devuelve. Solo la bienvenida: un resumen o la lista se muestran igual y al salir vuelve a quedar el mapa; un aviso se muestra y además olvida el cierre, para que «Reintentar» no lo vuelva a ocultar.
+- No se recuerda entre visitas. Al girar el teléfono a vertical se ve el panel de abajo y la elección se conserva: al volver a acostarlo, sigue cerrado.
+- La cámara no suma margen por «Mostrar el panel».
+- Con el panel cerrado, un título solo para el lector de pantalla reemplaza al del panel, y el aviso de «¿Dónde estoy?» sube sobre el botón en el celular acostado.
+- **Peso** (regla del ADR 0020), arranque comprimido: 75,57 kB en `main` y 75,97 kB con este cambio, dentro del tope de 76.
