@@ -28,6 +28,8 @@
     "home.heading": "Vení, comamos en Roldanillo",
     "home.intro": "Mirá los menús con precios y horarios, y pedí por WhatsApp a los restaurantes del pueblo, sin comisiones.",
     "home.panel_offline": "Sin señal: no pudimos cargar la lista.",
+    "home.panel_hide": "Ver solo el mapa",
+    "home.panel_show": "Mostrar el panel",
     "home.sidebar_label": "Dónde comer",
     "home.search_open": "Buscá dónde comer",
     "settings.title": "Ajustes",

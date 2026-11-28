@@ -234,3 +234,11 @@ Diario de avance del proyecto: qué se hizo en cada bloque, decisiones y aprendi
 - **«¿Dónde estoy?»:** con más de 100 m de error se oculta el círculo y una nota dice que la ubicación es aproximada (ADR 0019 y 0041, con su precisión posterior).
 - Aprendizaje: un plazo para «que se vea» se cuenta desde que se ve, no desde que el elemento se crea.
 - **Siguen:** revisar en un navegador y un celular real, y decidir qué mostrar en las distancias de la lista cuando la ubicación es aproximada.
+
+## 2026-11-28 · Parte 22 · Ver solo el mapa
+
+- **#206:** al costado, la bienvenida se puede cerrar para ver solo el mapa y volver con «Mostrar el panel» (precisión del ADR 0022).
+- **Correcciones de la revisión:** el foco ya no cae en `<body>` con el panel cerrado, un aviso olvida el cierre, la ✕ va después del título, sigue habiendo un título para el lector de pantalla y el aviso de «¿Dónde estoy?» no tapa «Mostrar el panel».
+- **Peso:** el arranque pasó de 75,57 a 75,97 kB comprimidos (tope: 76).
+- Aprendizaje: ocultar con CSS un contenedor también quita lo que tenía el foco y el título que leía el lector; las dos cosas necesitan un reemplazo visible en la misma variante.
+- **Siguen:** comprobar en un navegador y un celular real el foco, el lector de pantalla y el aviso, en vertical y acostado.
